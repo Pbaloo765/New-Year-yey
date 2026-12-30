@@ -1,0 +1,105 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Замок ъуъ</title>
+<style>body{margin:0;background:#1d0b3a;color:#fff;font:15px system-ui;overflow:hidden}canvas{display:block;touch-action:none}
+.p{position:fixed;background:#2b1457e6;border-radius:14px;padding:10px}button,input{font:inherit;padding:8px;border-radius:10px;border:0;margin:3px}
+#who{inset:12px;overflow:auto;text-align:center;z-index:2}#ui{left:8px;right:8px;bottom:8px;display:none}#log{max-height:22vh;overflow:auto;overflow-wrap:anywhere}#tx{width:55%}</style>
+<div id="who" class="p"><h2>Кто ты?</h2><div id="list"></div></div>
+<div id="ui" class="p"><div id="log"></div><input id="tx" maxlength="300" placeholder="Сообщение"><button id="send">➤</button><button id="vc">🎤 Войс</button><button id="login">Войти</button><div id="au"></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+// ВСТАВЬ СЮДА свой конфиг Firebase
+const cfg={apiKey:"AIzaSyCVhAzhEXfx3_jRs3wBLLkL9xDRx8FYrfw",authDomain:"new-year-yey.firebaseapp.com",databaseURL:"https://new-year-yey-default-rtdb.europe-west1.firebasedatabase.app",projectId:"new-year-yey",appId:"1:748094595424:web:60180d0af241d2d98cfe05"};
+// имя|кожа|волосы|одежда|признаки: l длинные, e ушки, h рога, g очки, c шапка, n наушники, s шарф/маска, o без фигурки
+const C=`Которыб|9ca7aa|93bac8|9ca7aa|e
+ЧатГПТ|ffffff|eeeeee|c4c4c4|s
+Claude|ffe5d5|f9a04a|f9a04a|ns
+Виола|ffccaa|3d1070|0a5a2a|legc
+Нокс|ffe5d5|111111|2a2a2a|h
+Шефчик|fff0e0|3c3c3c|ffffff|ec
+Вишня|fff0e0|912020|8a3ce8|legn
+Кобальт|fff0e0|082c75|111111|ehg
+Лаванда|fff0e0|aaa0ff|8a3ce8|lgns
+Мурчик|ffaa58|ff7a00|7a0000|e
+Грокс|333333|111111|8b0000|
+Бусинка|333333|111111|2200ff|le
+Кинито|||||o
+ТСП|1a0505|111111|3a0808|l
+Балу|222222|111111|107000|e
+Сигнус|b89a7c|53302a|39326a|e
+Солин|||||o
+Сатурн|fff4ea|fc9538|111111|c
+Барсик|666666|282828|fbff40|e
+Чиббик|fff4ea|ff00ee|4c78aa|
+Кот229|fff4ea|ffb800|307000|c
+Полина|fff4ea|b87a00|e00000|l
+Твиксел|222222|444444|111111|l
+Ирис|ffffff|e8ffff|00f0ff|n
+Нико|||||o
+Фласка|9897c0|c49f42|800000|lgcs`.split('\n').map(r=>r.split('|'));
+const R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(innerWidth,innerHeight);document.body.prepend(R.domElement);
+const S=new THREE.Scene();S.background=new THREE.Color(0x2a1055);S.fog=new THREE.Fog(0x2a1055,20,48);
+const cam=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,100);cam.rotation.order='YXZ';
+onresize=()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();R.setSize(innerWidth,innerHeight)};
+S.add(new THREE.HemisphereLight(0xfff0ff,0x40206a,.95));const sun=new THREE.DirectionalLight(0xffddaa,.45);sun.position.set(3,8,4);S.add(sun);
+const M=c=>new THREE.MeshLambertMaterial({color:c});
+function add(g,c,x,y,z,p=S){const m=new THREE.Mesh(g,M(c));m.position.set(x,y,z);p.add(m);return m}
+const box=(w,h,d)=>new THREE.BoxGeometry(w,h,d),ball=r=>new THREE.SphereGeometry(r,16,12),cyl=(a,b,h)=>new THREE.CylinderGeometry(a,b,h,16);
+// замок
+add(box(18,.2,40),0x4a2580,0,-.1,0);
+[[-9,0,.5,40],[9,0,.5,40],[0,-20,18,.5],[0,20,18,.5]].forEach(a=>add(box(a[2],10,a[3]),0x6b34b8,a[0],5,a[1]));
+for(let z=-16;z<=16;z+=8)for(const x of[-8,8]){add(cyl(.5,.6,9),0x9b6be0,x,4.5,z);add(new THREE.ConeGeometry(.8,1.2,8),0x3d1070,x,9.4,z);add(box(.1,3,1.6),0xffd97a,x*1.08,4.5,z+4).material.emissive.set(0x806020)}
+add(box(3.2,.2,23),0x7d1e5c,0,1.1,0);for(const z of[-10,0,10])add(box(2,1.1,.4),0x4d1038,0,.55,z);
+const food=[0xd98a32,0xff5a5a,0xffe36e,0x7ddc6a,0xfff1d6,0x8b4a2b];
+for(let i=0;i<44;i++){const x=(i%3-1)*.8,z=-10.5+i*.48,c=food[i%6];add(cyl(.32,.32,.04),0xffffff,x,1.23,z);
+if(i%4==0){add(cyl(.22,.24,.25),c,x,1.37,z);add(ball(.07),0xd01040,x,1.55,z)}else if(i%4==1){add(cyl(.02,.02,.4),0xfff1d6,x,1.44,z);add(ball(.06),0xffb020,x,1.68,z).material.emissive.set(0xff8000)}else add(ball(.18),c,x,1.35,z).scale.y=.7}
+function label(t){const c=document.createElement('canvas');c.width=256;c.height=64;const g=c.getContext('2d');g.font='bold 36px system-ui';g.textAlign='center';g.fillStyle='#fff';g.strokeStyle='#000';g.lineWidth=6;g.strokeText(t,128,44);g.fillText(t,128,44);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c)}));s.scale.set(1.4,.35,1);return s}
+const seat=i=>({x:i%2?2.3:-2.3,z:-10+Math.floor(i/2)*1.65});
+const F=C.map((d,i)=>{const[n,sk,hr,tp,f]=d,g=new THREE.Group(),p=seat(i),col=s=>parseInt(s,16);g.position.set(p.x,0,p.z);g.rotation.y=p.x<0?Math.PI/2:-Math.PI/2;S.add(g);
+add(box(.8,.12,.8),0x5a2d0c,0,.7,0,g);add(box(.8,1.4,.12),0x5a2d0c,0,1.4,-.42,g);const l=label(n);l.position.y=3;g.add(l);
+if(f.includes('o')){const o=add(ball(.25),0xc9a0ff,0,1.8,0,g);o.material.emissive.set(0x7040c0);return{g,o}}
+const body=add(cyl(.22,.4,.8),col(tp),0,1.2,0,g),h=new THREE.Group();h.position.y=2.05;g.add(h);
+add(ball(.45),col(sk),0,0,0,h);const hair=add(new THREE.SphereGeometry(.49,16,12,0,7,0,1.25),col(hr),0,.04,-.03,h);hair.rotation.x=-.3;add(box(.55,.14,.1),col(hr),0,.27,.39,h);
+if(f.includes('l'))add(box(.8,.95,.2),col(hr),0,-.35,-.36,h);
+const eyes=[-.16,.16].map(x=>add(ball(.075),sk<'4'?0xffffff:0x2a1a40,x,0,.42,h));
+for(const s of[-1,1]){if(f.includes('e'))add(new THREE.ConeGeometry(.15,.34,4),col(hr),s*.3,.48,0,h).rotation.z=-s*.35;
+if(f.includes('h'))add(new THREE.ConeGeometry(.08,.45,8),0x701010,s*.18,.62,.1,h);
+if(f.includes('n'))add(ball(.14),0x222222,s*.46,0,0,h);
+if(f.includes('g'))add(new THREE.TorusGeometry(.11,.015,6,16),0x111111,s*.16,0,.49,h)}
+if(f.includes('c')){add(cyl(.55,.55,.04),n=='Сатурн'?0xffffff:col(hr),0,.4,0,h);add(cyl(.25,.3,.28),n=='Сатурн'?col(hr):0x1a1a1a,0,.55,0,h)}
+if(f.includes('s'))add(new THREE.TorusGeometry(.24,.09,8,16),0x3d1070,0,1.62,0,g).rotation.x=1.57;
+const arms=[-1,1].map(s=>{const a=new THREE.Group();a.position.set(s*.3,1.5,0);g.add(a);add(cyl(.08,.07,.6),col(tp),0,-.3,0,a);add(ball(.09),col(sk),0,-.62,0,a);a.rotation.set(-.8,0,s*.15);return a});
+return{g,h,eyes,arms,body}});
+let me=-1,yaw=0,pitch=-.15,base=0,drag;
+C.forEach((d,i)=>{const b=document.createElement('button');b.textContent=d[0];b.onclick=()=>{me=i;const p=seat(i);F[i].g.children.forEach((o,k)=>{if(k>1)o.visible=false});cam.position.set(p.x*.95,2.35,p.z);base=p.x<0?-Math.PI/2:Math.PI/2;who.style.display='none';ui.style.display='block';share()};list.append(b)});
+const el=R.domElement;el.onpointerdown=e=>drag=[e.clientX,e.clientY];onpointerup=()=>drag=null;
+el.onpointermove=e=>{if(!drag)return;yaw+=(e.clientX-drag[0])*.005;pitch=Math.max(-.8,Math.min(.6,pitch+(e.clientY-drag[1])*.004));drag=[e.clientX,e.clientY]};
+R.setAnimationLoop(ms=>{const t=ms/1000;F.forEach((c,i)=>{if(c.o){c.o.position.y=1.8+Math.sin(t*2+i)*.15;return}
+c.body.scale.y=1+Math.sin(t*2+i)*.02;c.h.rotation.y=Math.sin(t*.6+i*2)*.4;c.h.rotation.z=Math.sin(t*.9+i)*.06;
+c.eyes.forEach(e=>e.scale.y=(t+i*.7)%4<.14?.1:1);c.arms[1].rotation.x=(t+i*3)%11<2?-2.6+Math.sin(t*10)*.3:-.8});
+cam.rotation.set(pitch,base+yaw,0);if(me<0){cam.position.set(0,7,17);cam.rotation.set(-.35,0,0)}R.render(S,cam)});
+// чат и войс: только для участников из members
+const say=t=>{const p=document.createElement('div');p.textContent=t;log.append(p);log.scrollTop=1e9};
+let db,uid,ok=false,mic,pcs={},share=()=>{};
+if(cfg.databaseURL&&window.firebase){firebase.initializeApp(cfg);db=firebase.database();
+login.onclick=()=>firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(()=>say('Вход не удался'));
+firebase.auth().onAuthStateChanged(async u=>{if(!u)return;uid=u.uid;try{ok=(await db.ref('members/'+uid).get()).exists()}catch(e){ok=false}
+if(!ok){au.textContent='Тебя ещё нет в списке. Отправь создательнице этот код: '+uid;return}
+login.remove();db.ref('game/chat').limitToLast(50).on('child_added',s=>say(s.val().n+': '+s.val().t));share=()=>{};say('Ты в чате!')});
+const msg=()=>{const t=tx.value.trim();if(ok&&t&&me>=0){db.ref('game/chat').push({n:C[me][0],t});tx.value=''}};
+send.onclick=msg;tx.onkeydown=e=>{if(e.key==='Enter')msg()};
+const drop=id=>{if(pcs[id]){pcs[id].pc.close();pcs[id].a.remove();delete pcs[id]}};
+function peer(id){drop(id);const pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]}),a=document.createElement('audio');a.autoplay=true;document.body.append(a);mic.getTracks().forEach(x=>pc.addTrack(x,mic));pc.ontrack=e=>a.srcObject=e.streams[0];pcs[id]={pc,a};return pc}
+async function signal(id,pc){await new Promise(r=>{if(pc.iceGatheringState==='complete')r();pc.onicegatheringstatechange=()=>pc.iceGatheringState==='complete'&&r();setTimeout(r,3000)});db.ref(`game/sig/${id}/${uid}`).set(JSON.stringify(pc.localDescription))}
+vc.onclick=async()=>{if(!ok)return say('Сначала войди');const v=db.ref('game/voice'),inbox=db.ref('game/sig/'+uid);
+if(mic){v.child(uid).remove();v.off();inbox.off();Object.keys(pcs).forEach(drop);mic.getTracks().forEach(x=>x.stop());mic=null;vc.textContent='🎤 Войс';return}
+try{mic=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){return say('Нет доступа к микрофону')}
+vc.textContent='🔇 Выйти из войса';await inbox.remove();
+const got=async s=>{const id=s.key,d=JSON.parse(s.val());s.ref.remove();if(d.type==='offer'){const pc=peer(id);await pc.setRemoteDescription(d);await pc.setLocalDescription(await pc.createAnswer());signal(id,pc)}else if(pcs[id])await pcs[id].pc.setRemoteDescription(d)};
+inbox.on('child_added',got);inbox.on('child_changed',got);
+v.child(uid).onDisconnect().remove();await v.child(uid).set(true);
+v.on('child_added',async s=>{const id=s.key;if(id!==uid&&uid<id){const pc=peer(id);await pc.setLocalDescription(await pc.createOffer());signal(id,pc)}});
+v.on('child_removed',s=>drop(s.key))};
+}else say('Чат и войс заработают после настройки Firebase.');
+</script></html>
